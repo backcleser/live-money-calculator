@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101827">
+<title>ライブ収支計算機</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2638;--muted:#a9b5c7;--accent:#70d6c5}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#101827,#17243a);color:#f5f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:24px 16px}
+main{max-width:520px;margin:auto}
+h1{font-size:25px;margin:8px 0 4px} .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid #344258;border-radius:20px;padding:18px;margin:14px 0}
+label{display:block;font-size:14px;color:#d6deea;margin:12px 0 7px}
+input{width:100%;font-size:22px;padding:14px;border-radius:12px;border:1px solid #53647d;background:#0e1725;color:white}
+.unit{color:var(--muted);font-size:12px;margin-top:5px}
+.results{display:grid;gap:13px}
+.line{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.line span{color:var(--muted);font-size:14px}
+.line strong{font-size:17px;font-variant-numeric:tabular-nums}
+.total{border-top:1px solid #43516a;padding-top:15px;margin-top:4px}
+.total strong{font-size:30px;color:var(--accent)}
+.note{font-size:12px;line-height:1.6;color:var(--muted)}
+button{width:100%;border:1px solid #53647d;background:#26364d;color:white;padding:13px;border-radius:12px;font-size:15px;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎸 ライブ収支計算機</h1>
+  <div class="sub">チケット代と来場者数を入れるだけ</div>
+  <section class="card">
+    <label for="price">チケット代（1人あたり・円）</label>
+    <input id="price" type="number" inputmode="numeric" min="0" value="1500">
+    <label for="people">来場者数（人）</label>
+    <input id="people" type="number" inputmode="numeric" min="0" value="20">
+    <div class="unit">1〜10人目は100%あなたの取り分。11人目以降は80%があなた、20%が会場。</div>
+  </section>
+  <section class="card results" aria-live="polite">
+    <div class="line"><span>チケット売上合計</span><strong id="gross">¥30,000</strong></div>
+    <div class="line"><span>1〜10人目の取り分</span><strong id="first">¥15,000</strong></div>
+    <div class="line"><span>11人目以降・あなたの80%</span><strong id="extra">¥12,000</strong></div>
+    <div class="line"><span>会場の20%取り分</span><strong id="venueShare">¥3,000</strong></div>
+    <div class="line"><span>固定会場費</span><strong>¥5,000</strong></div>
+    <div class="line"><span>会場への総支払額</span><strong id="venueTotal">¥8,000</strong></div>
+    <div class="total">
+      <div class="line"><span>あなたの最終利益</span></div>
+      <strong id="net">¥22,000</strong>
+    </div>
+  </section>
+  <p class="note">※最終利益＝あなたの取り分−固定会場費5,000円。保存機能はなく、入力内容はこの画面で計算するだけです。</p>
+  <button id="reset" type="button">初期値に戻す</button>
+</main>
+<script>
+const yen = n => "¥" + Math.round(n).toLocaleString("ja-JP");
+const price = document.getElementById("price"), people = document.getElementById("people");
+function calc(){
+  const p=Math.max(0,Number(price.value)||0), n=Math.max(0,Math.floor(Number(people.value)||0));
+  const gross=p*n, first=p*Math.min(n,10), extra=p*Math.max(n-10,0);
+  const share=extra*.2, own=first+extra*.8, net=own-5000;
+  document.getElementById("gross").textContent=yen(gross);
+  document.getElementById("first").textContent=yen(first);
+  document.getElementById("extra").textContent=yen(extra*.8);
+  document.getElementById("venueShare").textContent=yen(share);
+  document.getElementById("venueTotal").textContent=yen(5000+share);
+  const out=document.getElementById("net"); out.textContent=yen(net); out.style.color=net>=0?"#70d6c5":"#ff8f9b";
+}
+price.addEventListener("input",calc); people.addEventListener("input",calc);
+document.getElementById("reset").addEventListener("click",()=>{price.value=1500;people.value=20;calc()});
+calc();
+</script>
+</body>
+</html>
